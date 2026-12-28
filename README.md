@@ -215,36 +215,18 @@ images are fitted into the nearest of a set of aspect buckets and padded.
 
 ### Inference with SGLang
 
-[SGLang Diffusion](https://github.com/sgl-project/sglang/pull/62561) can reuse the `ckpt/` directory above.
-This example generates a 2-second 720p clip with stereo audio on four NVIDIA B300 GPUs. It keeps 30 of the 40
-transformer layers resident on the GPUs and streams the rest from host memory. Allow about 1 TiB of host RAM.
+[SGLang Diffusion](https://github.com/sgl-project/sglang) supports multi-GPU inference for MAGI-2.
 
-Start in the directory containing `ckpt/` with a fresh `sglang/` directory. The source build needs Linux,
-a CUDA 13.4-compatible driver, FFmpeg, `uv` and Rust (`cargo`). Use a separate Python environment.
+For NVIDIA GPUs, pull the pre-built Docker image and mount the checkpoints above:
 
 ```bash
-git init sglang
-git -C sglang fetch --depth=1 https://github.com/sgl-project/sglang.git 6a10b48e052d6288810cdd89620b26d1775bc483
-git -C sglang checkout --detach FETCH_HEAD
-uv venv --python 3.12 .venv-sglang
-source .venv-sglang/bin/activate
-(cd sglang && uv pip install -e "python[diffusion]" --prerelease=allow)
-
-mkdir -p output
-NCCL_NVLS_ENABLE=0 PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True \
-sglang generate --model-path "${MAGI2_CKPT_ROOT:-$PWD/ckpt}" \
-    --num-gpus 4 --ulysses-degree 4 --attention-backend fa \
-    --dit-layerwise-offload --dit-layerwise-resident-layers 30 \
-    --dit-layerwise-residency-policy strided --dit-layerwise-residency-lifetime permanent \
-    --dit-offload-prefetch-size 1 --use-fsdp-inference false --warmup-mode off \
-    --quality exact --seed 42 --num-inference-steps 16 \
-    --width 1280 --height 720 --num-frames 50 --fps 25 \
-    --save-output --output-path "$PWD/output" --output-file-name ferry.mp4 \
-    --prompt "A ferry crosses a quiet harbor. Waves lap against the hull."
+docker pull lmsysorg/sglang:dev-magi2
+docker run --rm -it --gpus all --ipc=host -p 127.0.0.1:30000:30000 \
+    -v "${MAGI2_CKPT_ROOT:-$PWD/ckpt}:/data/MAGI-2:ro" \
+    -e MODEL_PATH=/data/MAGI-2 lmsysorg/sglang:dev-magi2 bash
 ```
 
-See the [MAGI-2 cookbook](https://github.com/sgl-project/sglang/blob/6a10b48e052d6288810cdd89620b26d1775bc483/docs/cookbook/diffusion/SandAI/MAGI-2.mdx)
-for H200 and AMD MI355X configurations, reference inputs and the HTTP API.
+See the [MAGI-2 Cookbook](https://docs.sglang.io/cookbook/diffusion/SandAI/MAGI-2) for inference examples, AMD ROCm setup, and benchmarks.
 
 ## Prompt enhancement
 
