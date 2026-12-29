@@ -213,6 +213,22 @@ to 30 s, and the videos together, like the standalone audios together, at most 6
 rejected. Videos are read at 12.5 fps and resized to about 896x512 pixels in area, whatever the output resolution;
 images are fitted into the nearest of a set of aspect buckets and padded.
 
+### Inference with vLLM-Omni
+
+[vLLM-Omni](https://github.com/vllm-project/vllm-omni) supports multi-GPU online serving and offline inference for MAGI-2, including FP8/NVFP4 quantization with layerwise offload for 80 GB+ GPUs.
+
+For NVIDIA GPUs, pull the pre-built Docker image and mount the checkpoints above:
+
+```bash
+docker pull vllm/vllm-omni:magi-2
+docker run --rm -it --gpus all --network host \
+    --shm-size=64g --ulimit memlock=-1:-1 \
+    -v "${MAGI2_CKPT_ROOT:-$PWD/ckpt}:/models/MAGI-2:ro" \
+    --entrypoint /bin/bash vllm/vllm-omni:magi-2
+```
+
+See the [MAGI-2 vLLM Recipe](https://recipes.vllm.ai/sand-ai/MAGI-2) for launch commands across NVIDIA, AMD ROCm, Ascend NPU, Intel GPU, and Moore Threads, request examples, and benchmarks.
+
 ### Inference with SGLang
 
 [SGLang Diffusion](https://github.com/sgl-project/sglang) supports multi-GPU inference for MAGI-2.
