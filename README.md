@@ -244,6 +244,22 @@ docker run --rm -it --gpus all --ipc=host -p 127.0.0.1:30000:30000 \
 
 See the [MAGI-2 Cookbook](https://docs.sglang.io/cookbook/diffusion/SandAI/MAGI-2) for inference examples, AMD ROCm setup, and benchmarks.
 
+### Inference with LightX2V
+
+[LightX2V](https://github.com/ModelTC/LightX2V) provides high-performance, memory-efficient MAGI-2 inference across multiple accelerator platforms, including NVIDIA, Ascend, Moore Threads, Hygon, MetaX, Cambricon, Biren, and more.
+
+For NVIDIA GPUs, pull the pre-built Docker image and mount the checkpoints above:
+
+```bash
+docker pull lightx2v/lightx2v:261230-torch211-cu130
+docker run --rm -it --gpus all --ipc=host \
+    -v "${MAGI2_CKPT_ROOT:-$PWD/ckpt}:/models/MAGI-2:ro" \
+    -e model_path=/models/MAGI-2 \
+    --entrypoint /bin/bash lightx2v/lightx2v:261230-torch211-cu130
+```
+
+See the [LightX2V MAGI-2 guide](https://github.com/ModelTC/LightX2V/tree/main/scripts/magi2) for inference examples and platform-specific configurations.
+
 ## Prompt enhancement
 
 The captions the model was trained on are long and structured, so a short hand-written prompt underuses it. Without
