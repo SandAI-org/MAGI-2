@@ -119,9 +119,11 @@ def resizecrop(image: Image.Image, th: int, tw: int) -> Image.Image:
     if w == tw and h == th:
         return image
     if h / w > th / tw:
-        new_w, new_h = int(w), int(int(w) * th / tw)
+        # max(1, ...): an extreme aspect ratio truncates the cropped side
+        # to 0 (a 1x1000 image at 16:9), an empty crop box.
+        new_w, new_h = int(w), max(1, int(int(w) * th / tw))
     else:
-        new_w, new_h = int(int(h) * tw / th), int(h)
+        new_w, new_h = max(1, int(int(h) * tw / th)), int(h)
     left, top = (w - new_w) / 2, (h - new_h) / 2
     return image.crop((left, top, (w + new_w) / 2, (h + new_h) / 2))
 
