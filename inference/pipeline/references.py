@@ -189,10 +189,12 @@ def _select_bucket(width: int, height: int) -> tuple[int, int]:
 
 
 def _contain_size(width: int, height: int, bucket_w: int, bucket_h: int) -> tuple[int, int]:
+    # An extreme aspect ratio rounds the fitted side to 0 (a 10000x1 banner
+    # fits (2048, 512) as (2048, 0)); keep one pixel row/column instead.
     if width / height > bucket_w / bucket_h:
-        return bucket_w, round(height / width * bucket_w)
+        return bucket_w, max(1, round(height / width * bucket_w))
     if width / height < bucket_w / bucket_h:
-        return round(width / height * bucket_h), bucket_h
+        return max(1, round(width / height * bucket_h)), bucket_h
     return bucket_w, bucket_h
 
 
