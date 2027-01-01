@@ -8,6 +8,7 @@
   <a href="https://x.com/SandAI_HQ"><img alt="Twitter Follow"
     src="https://img.shields.io/badge/Twitter-Sand.ai-white?logo=x&logoColor=white"/></a>
   <a href="LICENSE"><img alt="MAGI Model Community License" src="https://img.shields.io/badge/License-MAGI%20Community-blue"></a>
+  <a href="https://modelscope.cn/models/sand-ai/MAGI-2"><img alt="ModelScope" src="https://img.shields.io/badge/ModelScope-MAGI--2-624aff?logo=modelscope"></a>
 </p>
 
 # MAGI-2
