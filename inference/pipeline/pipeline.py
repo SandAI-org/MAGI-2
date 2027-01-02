@@ -13,7 +13,6 @@ from __future__ import annotations
 import hashlib
 import math
 import os
-import shutil
 import subprocess
 import tempfile
 from dataclasses import dataclass, field
@@ -135,8 +134,10 @@ def _vae_input(frames: np.ndarray, device) -> torch.Tensor:
 def save_video(path: str, frames: np.ndarray, fps: float, audio=None, sample_rate=44100):
     """Write [T, H, W, 3] uint8 ``frames`` as H.264 at ``fps``, with the [S, 2] ``audio`` as AAC."""
     T, H, W, _ = frames.shape
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with tempfile.TemporaryDirectory() as tmp:
+    output_dir = os.path.dirname(os.path.abspath(path))
+    os.makedirs(output_dir, exist_ok=True)
+    # Stage on the output filesystem so --skip-existing never sees a partially copied mp4.
+    with tempfile.TemporaryDirectory(dir=output_dir) as tmp:
         cmd = [FFMPEG, "-y", "-loglevel", "error"]
         cmd += ["-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(fps), "-i", "pipe:"]
         if audio is not None:
@@ -146,10 +147,9 @@ def save_video(path: str, frames: np.ndarray, fps: float, audio=None, sample_rat
         cmd += ["-c:v", "libx264", "-crf", "17", "-preset", "medium", "-pix_fmt", "yuv420p", "-bf", "0"]
         if audio is not None:
             cmd += ["-c:a", "aac", "-shortest"]
-        # Written aside and moved in whole, so an interrupted run leaves no partial mp4 at ``path``.
         staged = os.path.join(tmp, "video.mp4")
         subprocess.run(cmd + [staged], input=np.ascontiguousarray(frames).tobytes(), check=True)
-        shutil.move(staged, path)
+        os.replace(staged, path)
 
 
 # ---------------------------------------------------------------------------
